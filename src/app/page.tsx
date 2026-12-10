@@ -15,6 +15,8 @@ type ApiProduct = {
   name: string;
   price: number | string;
   image_url?: string | null;
+  review_avg?: number;
+  review_count?: number;
 };
 
 function isApiProduct(value: unknown): value is ApiProduct {
@@ -62,6 +64,8 @@ function toProduct(product: ApiProduct): Product {
     name: product.name,
     price: Number(product.price),
     image_url: product.image_url ?? null,
+    review_avg: product.review_avg ?? 0,
+    review_count: product.review_count ?? 0,
   };
 }
 
@@ -122,14 +126,14 @@ export default function Home() {
           priority
         />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white p-4">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 drop-shadow-md text-shadow-lg/50">
             最新コレクションを発見
           </h1>
-          <p className="text-base sm:text-lg md:text-xl mb-8 drop-shadow-md">
+          <p className="text-base sm:text-lg md:text-xl mb-8 drop-shadow-md text-shadow-lg/50">
             あなたのスタイルをアップグレードするアイテムを見つけよう
           </p>
           <Link href="/products">
-            <button className="px-6 py-3 bg-white text-blue-800 font-semibold rounded-full shadow-md hover:bg-gray-200 transition-colors text-sm sm:text-base">
+            <button className="px-6 py-3 bg-white text-blue-800 font-semibold rounded-full shadow-md hover:bg-gray-200 transition-colors text-sm sm:text-base border border-gray-700">
               今すぐ見る
             </button>
           </Link>
@@ -176,6 +180,8 @@ export default function Home() {
                   price={item.price}
                   imageUrl={item.image_url ?? undefined}
                   showCartButton
+                  rating={item.review_avg}
+                  reviewCount={item.review_count}
                 />
               ))}
           </div>
@@ -197,6 +203,8 @@ export default function Home() {
                   title={item.name}
                   price={item.price}
                   imageUrl={item.image_url ?? undefined}
+                  rating={item.review_avg}
+                  reviewCount={item.review_count}
                   showCartButton
                 />
               ))}

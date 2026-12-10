@@ -1,11 +1,12 @@
 'use client'; // クライアント（ブラウザ）側で動作
 
+import { Suspense } from 'react';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link'; // 会員登録ページへのリンク用
 
 // ログインページ
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect');
@@ -91,5 +92,13 @@ export default function LoginPage() {
         </div>
       </form>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<main className="max-w-md mx-auto py-10" />}>
+      <LoginForm />
+    </Suspense>
   );
 }
