@@ -1,12 +1,13 @@
 'use client'; // クライアント（ブラウザ）側で動作
 
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useCart } from '@/hooks/useCart';
 
 // マイページ
-export default function AccountPage() {
+function AccountContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get('session_id');
   const { clearCart } = useCart(); // カートクリア関数
@@ -83,5 +84,13 @@ export default function AccountPage() {
         </div>
       </main>
     </>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense fallback={<main className="container mx-auto px-4 py-8" />}>
+      <AccountContent />
+    </Suspense>
   );
 }
