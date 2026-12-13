@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import ProductList from '@/components/ProductList';
 import { type ProductCardProps } from '@/components/ProductCard';
 import { type ProductData } from '@/types/product';
@@ -22,7 +22,7 @@ interface ProductsPageData {
 
 
 // 商品一覧ページ
-export default async function ProductsPage({
+async function ProductsContent({
   searchParams,
 }: {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
@@ -57,7 +57,7 @@ const productsPageData: ProductsPageData = await res.json();
   }
 
   // 商品カードの形式に変換
-  const products: ProductCardProps[] = productsPageData.products.map((row: any) => ({
+  const products: ProductCardProps[] = productsPageData.products.map((row) => ({
     id: String(row.id),
     title: row.name,
     price: row.price,
@@ -95,5 +95,17 @@ const productsPageData: ProductsPageData = await res.json();
         />}
       </section>
     </main>
+  );
+}
+
+export default function ProductsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+  return (
+    <Suspense fallback={<main className="p-8" />}>
+      <ProductsContent searchParams={searchParams} />
+    </Suspense>
   );
 }

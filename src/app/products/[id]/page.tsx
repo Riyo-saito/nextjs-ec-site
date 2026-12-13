@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation'; // 404ページ表示用
 import Link from 'next/link';
 import Image from 'next/image';
@@ -59,7 +59,7 @@ function displayStars(avgRating: number) {
 }
 
 // 商品詳細ページ
-export default async function ProductDetailPage(props: ProductDetailPageProps) {
+async function ProductDetailContent(props: ProductDetailPageProps) {
   const resolvedParams = await props.params; // 非同期で取得されるためawaitが必要
   const productId = resolvedParams.id; // URLパラメータから商品IDを取得
   const numericProductId = Number(productId);
@@ -217,5 +217,13 @@ export default async function ProductDetailPage(props: ProductDetailPageProps) {
         </Link>
       </div>
     </main>
+  );
+}
+
+export default function ProductDetailPage(props: ProductDetailPageProps) {
+  return (
+    <Suspense fallback={<main className="p-8" />}>
+      <ProductDetailContent {...props} />
+    </Suspense>
   );
 }

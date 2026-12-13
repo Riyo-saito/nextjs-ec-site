@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { type ProductData } from '@/types/product';
 import Pagination from '@/components/Pagination'; // ページネーションコンポーネント
@@ -19,7 +20,7 @@ interface ProductsPageData {
 }
 
 // 管理者用の商品一覧ページ
-export default async function AdminProductsPage({
+async function AdminProductsContent({
     searchParams,
   }: {
     searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
@@ -125,5 +126,17 @@ export default async function AdminProductsPage({
         </section>
       </div>
     </>
+  );
+}
+
+export default function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+  return (
+    <Suspense fallback={<main className="container mx-auto px-4 py-8" />}>
+      <AdminProductsContent searchParams={searchParams} />
+    </Suspense>
   );
 }

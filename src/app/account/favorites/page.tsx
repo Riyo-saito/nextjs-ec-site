@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import ProductCard, { type ProductCardProps } from '@/components/ProductCard';
 import FavoriteControls from '@/components/FavoriteControls';
 import { getAuthUser } from '@/lib/auth';
 import { getFavoriteProductDetails } from '@/lib/favorites';
 
-export default async function FavoritesPage() {
+async function FavoritesContent() {
   const user = await getAuthUser();
   if (!user) {
     redirect('/login?redirect=%2Faccount%2Ffavorites');
@@ -43,5 +44,13 @@ export default async function FavoritesPage() {
         </section>
       )}
     </main>
+  );
+}
+
+export default function FavoritesPage() {
+  return (
+    <Suspense fallback={<main className="container mx-auto px-4 py-8" />}>
+      <FavoritesContent />
+    </Suspense>
   );
 }

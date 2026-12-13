@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { type InquiryData} from '@/types/inquiry';
 
 // お問い合わせデータの型定義
@@ -9,14 +10,7 @@ interface InquiriesPageData {
 }
 
 // 管理者用の商品一覧ページ
-export default async function AdminInquiriesPage({
-    searchParams,
-  }: {
-    searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
-  }) {
-  // searchParamsは非同期で取得されるためawaitが必要
-  const sp = await searchParams;
-
+async function AdminInquiriesContent() {
   // お問い合わせAPIからお問い合わせデータを取得
   const res = await fetch(`${process.env.BASE_URL}/api/inquiries`, {
     cache: 'no-store'
@@ -73,5 +67,13 @@ export default async function AdminInquiriesPage({
         </div>
       </div>
     </>
+  );
+}
+
+export default function AdminInquiriesPage() {
+  return (
+    <Suspense fallback={<main className="container mx-auto px-4 py-8" />}>
+      <AdminInquiriesContent />
+    </Suspense>
   );
 }

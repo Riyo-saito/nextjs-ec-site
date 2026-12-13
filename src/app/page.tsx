@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from "next/image";
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/ProductCard';
 import { type ProductData } from '@/types/product';
@@ -69,7 +69,7 @@ function toProduct(product: ApiProduct): Product {
   };
 }
 
-export default function Home() {
+function HomeContent() {
   // 商品データを保持するための状態
   const [pickUp, setPickUp] = useState<Product[]>([]);
   const [newArrival, setNewArrival] = useState<Product[]>([]);
@@ -213,5 +213,13 @@ export default function Home() {
 
       </main>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <HomeContent />
+    </Suspense>
   );
 }

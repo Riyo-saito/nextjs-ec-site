@@ -1,6 +1,6 @@
 'use client'; // クライアント（ブラウザ）側で動作
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import ProductForm from '@/components/ProductForm';
 import { type ProductData } from '@/types/product';
@@ -9,7 +9,7 @@ import { type ProductData } from '@/types/product';
 type Product = ProductData; // 基本型から変更なし
 
 // 商品編集ページ
-export default function ProductEditPage() {
+function ProductEditContent() {
   const router = useRouter();
   const { id: productId } = useParams();
 
@@ -102,5 +102,13 @@ export default function ProductEditPage() {
         />
       )}
     </main>
+  );
+}
+
+export default function ProductEditPage() {
+  return (
+    <Suspense fallback={<main className="max-w-xl mx-auto py-10" />}>
+      <ProductEditContent />
+    </Suspense>
   );
 }

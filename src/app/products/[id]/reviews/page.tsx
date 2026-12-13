@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { type ReviewsResponse } from '@/types/review';
 import Pagination from '@/components/Pagination';
 
 // レビュー一覧ページ
-export default async function ReviewsPage({
+async function ReviewsContent({
   params,
   searchParams,
 }: {
@@ -73,5 +73,19 @@ export default async function ReviewsPage({
         )}
       </section>
     </main>
+  );
+}
+
+export default function ReviewsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+  return (
+    <Suspense fallback={<main className="p-8" />}>
+      <ReviewsContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
