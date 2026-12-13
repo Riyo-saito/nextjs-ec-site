@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+/ID
 
 # debug
 npm-debug.log*

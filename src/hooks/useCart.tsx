@@ -42,27 +42,32 @@ export function useCart() {
 // コンテクストを提供するコンポーネント
 export function CartProvider({ children }: { children: React.ReactNode }) {
   // カート内の状態を管理する配列
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
-    // ローカルストレージからカート情報を取得（初回のみ）
-    if (typeof window === 'undefined') return []; // ブラウザでなければスキップ
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isCartLoaded, setIsCartLoaded] = useState(false);
+
+  // ローカルストレージからカート情報を取得
+  useEffect(() => {
     try {
       const storedCart = localStorage.getItem(STORAGE_KEY);
-      return storedCart ? JSON.parse(storedCart) : [];
+      // Restore browser-only state after hydration so the server and first client render match.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCartItems(storedCart ? JSON.parse(storedCart) : []);
     } catch (error) {
       console.error('カート読み込みエラー：', error);
-      return [];
+    } finally {
+      setIsCartLoaded(true);
     }
-  });
+  }, []);
 
   // カートの状態が変更されるたびにローカルストレージを更新
   useEffect(() => {
-    if (typeof window === 'undefined') return; // ブラウザでなければスキップ
+    if (!isCartLoaded) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
     } catch (error) {
       console.error('カート保存エラー：', error);
     }
-  }, [cartItems]);
+  }, [cartItems, isCartLoaded]);
 
   // カートに商品を追加する関数
   const addItem = useCallback((targetProduct: Omit<CartItem, 'quantity'>, addQuantity = 1) => {

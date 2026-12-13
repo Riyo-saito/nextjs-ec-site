@@ -2,11 +2,13 @@ import React from 'react';
 import { notFound } from 'next/navigation'; // 404ページ表示用
 import Link from 'next/link';
 import Image from 'next/image';
+import { cookies } from 'next/headers';
 import { type ProductData } from '@/types/product';
 import { type ReviewsResponse } from '@/types/review';
-import { isLoggedIn } from '@/lib/auth';
+import { AUTH_TOKEN, getAuthUser } from '@/lib/auth';
 import CartControls from '@/app/products/[id]/CartControls';
 import ReviewControls from '@/app/products/[id]/ReviewControls';
+import FavoriteControls from '@/components/FavoriteControls';
 
 // 商品データの型定義
 type Product = ProductData; // 基本型から変更なし
@@ -60,12 +62,35 @@ function displayStars(avgRating: number) {
 export default async function ProductDetailPage(props: ProductDetailPageProps) {
   const resolvedParams = await props.params; // 非同期で取得されるためawaitが必要
   const productId = resolvedParams.id; // URLパラメータから商品IDを取得
+  const numericProductId = Number(productId);
+  // クッキーを取得
+  const [user, cookieStore] = await Promise.all([getAuthUser(), cookies()]);
+  const token = cookieStore.get(AUTH_TOKEN)?.value;
+  const headers: HeadersInit = token ? { Cookie: `${AUTH_TOKEN}=${token}` } : {};
 
-  // 商品データとレビューデータを並行して取得
-  const [product, reviewsResponse] = await Promise.all([
+  // 商品、レビュー、お気に入り状態を並行して取得
+  const [product, reviewsResponse, favoriteResponse] = await Promise.all([
     getProduct(productId),
     getReviews(productId),
+    user && Number.isSafeInteger(numericProductId) && numericProductId > 0
+      ? fetch(`${process.env.BASE_URL}/api/favorites/${productId}`, {
+          cache: 'no-store',
+          headers,
+        })
+      : Promise.resolve(null),
   ]);
+  let isFavorite = false;
+  if (favoriteResponse) {
+    if (!favoriteResponse.ok) {
+      throw new Error(`お気に入り状態の取得に失敗しました: ${favoriteResponse.status}`);
+    }
+
+    const favoriteResult: unknown = await favoriteResponse.json();
+    if (typeof favoriteResult !== 'boolean') {
+      throw new Error('お気に入り状態のレスポンスが不正です。');
+    }
+    isFavorite = favoriteResult;
+  }
 
   // 商品が見つからない場合は404ページを表示
   if (!product) {
@@ -103,8 +128,7 @@ export default async function ProductDetailPage(props: ProductDetailPageProps) {
     ? `/uploads/${product.image_url}`
     : '/images/no-image.jpg';
 
-  // ログイン状態を取得
-  const loggedIn = await isLoggedIn();
+  const loggedIn = user !== null;
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -146,7 +170,11 @@ export default async function ProductDetailPage(props: ProductDetailPageProps) {
               />
             )}
             {loggedIn && (
-              <button className="text-teal-800 hover:underline">&#9825; お気に入り追加</button>
+              <FavoriteControls
+                productId={String(product.id)}
+                initialIsFavorite={isFavorite}
+                syncOnMount
+              />
             )}
           </div>
         </div>

@@ -1,10 +1,12 @@
-import { NextResponse } from 'next/server';
+import { connection, NextResponse } from 'next/server';
 import { executeQuery } from '@/lib/db';
 import { type ProductData } from '@/types/product';
 
 type Product = Pick<ProductData, 'id' | 'name' | 'price' | 'image_url' | 'review_avg' | 'review_count'>;
 
 export async function GET() {
+  await connection();
+
   try {
     const [pickUp, newArrival, hotItems] = await Promise.all([
       executeQuery<Product[]>(`

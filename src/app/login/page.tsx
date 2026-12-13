@@ -2,12 +2,11 @@
 
 import { Suspense } from 'react';
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link'; // 会員登録ページへのリンク用
 
 // ログインページ
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect');
   const [errorMessage, setErrorMessage] = useState(''); // エラーメッセージ
@@ -37,14 +36,12 @@ function LoginForm() {
     const data = await res.json();
 
      if (res.ok) {
-        if (data.isAdmin) { // 管理者のログイン時
-          router.push('/admin/products');
-        } else if (redirect) { // 保護ページからのリダイレクト
-          router.replace(redirect);
-        } else { // 通常のログイン時
-          router.push('/?logged-in=1');
-        }
-        router.refresh(); // ヘッダー更新のためWebページを再読み込み
+        const destination = data.isAdmin
+          ? '/admin/products'
+          : redirect?.startsWith('/') && !redirect.startsWith('//') && !redirect.includes('\\')
+            ? redirect
+            : '/?logged-in=1';
+        window.location.assign(destination);
       } else { // ログイン失敗時はエラー情報を表示
         setErrorMessage(data.message || 'ログインに失敗しました。');
       }
