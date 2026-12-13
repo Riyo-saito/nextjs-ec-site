@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import UserEditForm from './UserEditForm';
 import { getAuthUser } from '@/lib/auth';
 
+export const instant = false;
+
 export default async function AccountEditPage() {
   const user = await getAuthUser();
 
